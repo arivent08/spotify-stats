@@ -1,0 +1,8 @@
+# Compiled files
+*.o
+*.exe
+spotify
+
+# Personal Spotify listening data
+data/*.json
+!data/test.json
