@@ -1,2 +1,2 @@
-spotify: src/main.c src/streams.c lib/cJSON.c
-	gcc -Wall -Wextra -g -Ilib src/main.c src/streams.c lib/cJSON.c -o spotify
+spotify: src/main.c src/streams.c src/stats.c src/hash_table.c lib/cJSON.c src/streams.h src/stats.h src/hash_table.h lib/cJSON.h
+	gcc -Wall -Wextra -g -Ilib src/main.c src/streams.c src/stats.c src/hash_table.c lib/cJSON.c -o spotify
