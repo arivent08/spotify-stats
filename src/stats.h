@@ -14,4 +14,16 @@ double average_stream_duration(const struct history *history);
 // Returns a pointer to the stream with the longest runtime.
 const struct stream *longest_stream(const struct history *history);
 
+// Counts unique tracks, storing the result in *count.
+// Returns 1 on success or 0 on allocation failure.
+int unique_track_count(const struct history *history, size_t *count);
+
+// Counts unique artists, storing the result in *count.
+// Returns 1 on success or 0 on allocation failure.
+int unique_artist_count(const struct history *history, size_t *count);
+
+// Counts unique albums, storing the result in *count.
+// Returns 1 on success or 0 on allocation failure.
+int unique_album_count(const struct history *history, size_t *count);
+
 #endif

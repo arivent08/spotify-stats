@@ -1,5 +1,8 @@
 // hash_table.h
 
+#ifndef HASH_TABLE_H
+#define HASH_TABLE_H
+
 #include <stddef.h>
 
 struct hash_node {
@@ -13,7 +16,8 @@ struct hash_table {
     size_t capacity;
 };
 
-// Hashes a string using the djb2 algorithm and returns the hash value.
+// Hashes a string using a polynomial rolling hash with base 31 and 
+// returns the hash value.
 size_t hash_string(const char *key);
 
 // Creates a new hash table and returns a pointer to it.
@@ -30,3 +34,5 @@ int resize_hash_table(struct hash_table *table);
 
 // Frees the hash table without freeing the strings its keys point to.
 void free_hash_table(struct hash_table *table);
+
+#endif

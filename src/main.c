@@ -37,6 +37,17 @@ int main(void) {
             longest->ms_played / 60000.0);
     }
 
+    size_t count;
+    if (unique_track_count(history, &count)) {
+        printf("Unique track count: %zu\n", count);
+    }
+    if (unique_artist_count(history, &count)) {
+        printf("Unique artist count: %zu\n", count);
+    }
+    if (unique_album_count(history, &count)) {
+        printf("Unique album count: %zu\n", count);
+    }
+
     free_history(history);
     return 0;
 }
