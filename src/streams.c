@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <dirent.h>
 #include "cJSON.h"
 
 #include "streams.h"
@@ -208,4 +209,41 @@ void free_stream(struct stream *stream) {
     free(stream->album);
     free(stream->timestamp);
     free(stream->uri);
+}
+
+int import_directory(struct history *history, const char *dirname) {
+    DIR *dir = opendir(dirname);
+    
+    if (dir == NULL) {
+        return 0;
+    }
+
+    struct dirent *entry = readdir(dir);
+    while (entry != NULL) {
+        char *extension = strrchr(entry->d_name, '.');
+
+        if (extension != NULL && strcmp(extension, ".json") == 0) {
+            size_t length = strlen(dirname) + strlen(entry->d_name) + 2;
+            char *path = malloc(length);
+            if (path == NULL) {
+                closedir(dir);
+                return 0;
+            }
+            strcpy(path, dirname);
+            strcat(path, "/");
+            strcat(path, entry->d_name);
+
+            if (!import_file(history, path)) {
+                free(path);
+                closedir(dir);
+                return 0;
+            }
+
+            free(path);
+        }
+        entry = readdir(dir);
+    }
+
+    closedir(dir);
+    return 1;
 }

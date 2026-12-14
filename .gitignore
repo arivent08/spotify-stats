@@ -1,8 +1,7 @@
-# Compiled files
-*.o
-*.exe
-/spotify
+# Private Spotify data
+/data/raw/
+/data/cleaned/
 
-# Personal Spotify listening data
-data/*.json
-!data/test.json
+# Compiled executables
+/spotify
+/spotify.exe

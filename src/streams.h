@@ -59,4 +59,9 @@ int parse_stream(cJSON *entry, struct stream *stream);
 // returns: none
 void free_stream(struct stream *stream);
 
+// opens a supplied directory
+// returns:
+//      1 if successful, 0 otherwise
+int import_directory(struct history *history, const char *dirname);
+
 #endif

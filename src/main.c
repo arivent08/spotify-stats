@@ -2,9 +2,6 @@
 // main.c
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "cJSON.h"
 
 #include "streams.h"
 
@@ -15,7 +12,7 @@ int main(void) {
         return 1;
     }
     
-    if (!import_file(history, "data/test.json")) {
+    if (!import_directory(history, "data/raw")) {
         free_history(history);
         return 1;
     }
