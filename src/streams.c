@@ -1,4 +1,9 @@
 // streams.c
+// Spotify Stats
+// Author: Felix
+//
+// Handles importing, parsing and storing Spotify streaming
+// history, including dynamic memory management.
 
 #include <stdio.h>
 #include <stdlib.h>

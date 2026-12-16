@@ -1,5 +1,9 @@
-// hi
 // streams.h
+// Spotify Stats
+// Author: Felix
+//
+// Defines stream and history data structures and declares
+// functions for importing and managing streaming history.
 
 #ifndef STREAMS_H
 #define STREAMS_H

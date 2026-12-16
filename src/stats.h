@@ -1,4 +1,9 @@
 // stats.h
+// Spotify Stats
+// Author: Felix
+//
+// Defines statistical and ranking data structures and declares
+// functions for analysing Spotify streaming history.
 
 #ifndef STATS_H
 #define STATS_H

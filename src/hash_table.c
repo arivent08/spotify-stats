@@ -1,4 +1,9 @@
 // hash_table.c
+// Spotify Stats
+// Author: Felix
+//
+// Implements a generic hash map using separate chaining
+// and dynamic resizing.
 
 #include <string.h>
 #include <stdlib.h>

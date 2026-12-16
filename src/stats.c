@@ -1,4 +1,9 @@
 // stats.c
+// Spotify Stats
+// Author: Felix
+//
+// Implements listening statistics and rankings for Spotify
+// streaming history, including tracks, artists and albums.
 
 #include <stdio.h>
 #include <stdlib.h>

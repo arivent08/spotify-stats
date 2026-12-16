@@ -1,5 +1,9 @@
-// stats.fm if it was good
 // main.c
+// Spotify Stats
+// Author: Felix
+//
+// Entry point for the Spotify Stats application. Handles data
+// import, program execution and presentation of statistics.
 
 #include <stdio.h>
 #include <stdlib.h>

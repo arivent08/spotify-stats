@@ -1,4 +1,9 @@
 // hash_table.h
+// Spotify Stats
+// Author: Felix
+//
+// Defines generic hash map data structures and declares
+// functions for insertion, lookup, resizing and cleanup.
 
 #ifndef HASH_TABLE_H
 #define HASH_TABLE_H
