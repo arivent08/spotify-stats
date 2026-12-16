@@ -2,6 +2,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #include "hash_table.h"
 
@@ -35,36 +36,52 @@ struct hash_table *create_hash_table(void) {
     return table;
 }
 
-int hash_table_contains(const struct hash_table *table, const char *key) {
+struct hash_node *hash_table_lookup(
+    const struct hash_table *table,
+    const char *key
+) {
     size_t index = hash_string(key) % table->capacity;
 
-    const struct hash_node *curr = table->buckets[index];
+    struct hash_node *curr = table->buckets[index];
     while (curr != NULL) {
         if (strcmp(curr->key, key) == 0) {
-            return 1;
+            return curr;
         }
         curr = curr->next;
     }
     
-    return 0;
+    return NULL;
 }
 
-int hash_table_insert(struct hash_table *table, const char *key) {
-    if (hash_table_contains(table, key)) {
-        return 1;
+int hash_table_contains(const struct hash_table *table, const char *key) {
+    return hash_table_lookup(table, key) != NULL;
+}
+
+struct hash_node *hash_table_insert(
+    struct hash_table *table, 
+    const char *key, 
+    bool *inserted
+) {
+    struct hash_node *lookup_node = hash_table_lookup(table, key);
+    if (lookup_node != NULL) {
+        *inserted = false;
+        return lookup_node;
     }
 
     if ((table->count + 1.0) / table->capacity > 0.75) {
         if (!resize_hash_table(table)) {
-            return 0;
+            *inserted = false;
+            return NULL;
         }
     }
 
     struct hash_node *new_node = malloc(sizeof(struct hash_node));
     if (new_node == NULL) {
-        return 0;
+        *inserted = false;
+        return NULL;
     }
     new_node->key = key;
+    new_node->value = NULL;
 
     size_t index = hash_string(key) % table->capacity;
     new_node->next = table->buckets[index];
@@ -72,7 +89,8 @@ int hash_table_insert(struct hash_table *table, const char *key) {
 
     table->count++;
 
-    return 1;
+    *inserted = true;
+    return new_node;
 }
 
 int resize_hash_table(struct hash_table *table) {
@@ -103,7 +121,7 @@ int resize_hash_table(struct hash_table *table) {
     return 1;
 }
 
-void free_hash_table(struct hash_table *table) {
+void free_hash_table(struct hash_table *table, void (*free_value)(void *)) {
     if (table == NULL) {
         return;
     }
@@ -112,6 +130,9 @@ void free_hash_table(struct hash_table *table) {
         struct hash_node *curr = table->buckets[i];
         while (curr != NULL) {
             struct hash_node *next = curr->next;
+            if (free_value != NULL && curr->value != NULL) {
+                free_value(curr->value);
+            }
             free(curr);
             curr = next;
         }

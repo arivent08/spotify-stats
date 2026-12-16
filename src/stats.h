@@ -5,6 +5,17 @@
 
 #include "streams.h"
 
+struct stream_stats {
+    size_t streams;
+    long long total_time; // in milliseconds
+    const struct stream *representative;
+};
+
+struct ranking_entry {
+    const char *key;
+    struct stream_stats stats;
+};
+
 // Returns the total listening time in milliseconds.
 long long total_listening_time(const struct history *history);
 
@@ -25,5 +36,35 @@ int unique_artist_count(const struct history *history, size_t *count);
 // Counts unique albums, storing the result in *count.
 // Returns 1 on success or 0 on allocation failure.
 int unique_album_count(const struct history *history, size_t *count);
+
+struct ranking_entry *rank_tracks_by_streams(
+    const struct history *history,
+    size_t *count
+);
+
+struct ranking_entry *rank_tracks_by_time(
+    const struct history *history,
+    size_t *count
+);
+
+struct ranking_entry *rank_artists_by_streams(
+    const struct history *history,
+    size_t *count
+);
+
+struct ranking_entry *rank_artists_by_time(
+    const struct history *history,
+    size_t *count
+);
+
+struct ranking_entry *rank_albums_by_streams(
+    const struct history *history,
+    size_t *count
+);
+
+struct ranking_entry *rank_albums_by_time(
+    const struct history *history,
+    size_t *count
+);
 
 #endif

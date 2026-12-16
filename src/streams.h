@@ -13,6 +13,7 @@ struct stream {
     char *track;
     char *artist;
     char *album;
+    char *album_key;
     char *timestamp;
     char *uri;
     int ms_played;

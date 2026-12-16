@@ -4,9 +4,11 @@
 #define HASH_TABLE_H
 
 #include <stddef.h>
+#include <stdbool.h>
 
 struct hash_node {
     const char *key;
+    void *value;
     struct hash_node *next;
 };
 
@@ -26,13 +28,29 @@ struct hash_table *create_hash_table(void);
 // Checks if the hash table contains a particular key.
 int hash_table_contains(const struct hash_table *table, const char *key);
 
-// Inserts a key into the hash table if it does not already exist.
-int hash_table_insert(struct hash_table *table, const char *key);
+// Returns the node associated with the given key, inserting it if absent.
+// Sets *inserted to true if a new node was created, or false otherwise.
+// Returns NULL if insertion fails.
+// Newly inserted nodes have their value initialised to NULL.
+struct hash_node *hash_table_insert(
+    struct hash_table *table, 
+    const char *key, 
+    bool *inserted
+);
 
 // Doubles the capacity of a hash table.
 int resize_hash_table(struct hash_table *table);
 
-// Frees the hash table without freeing the strings its keys point to.
-void free_hash_table(struct hash_table *table);
+// Frees the hash table and its nodes.
+// Uses free_value to free associated values if provided.
+// Does not free key strings.
+void free_hash_table(struct hash_table *table, void (*free_value)(void *));
+
+// Returns the node associated with the given key,
+// or NULL if the key does not exist.
+struct hash_node *hash_table_lookup(
+    const struct hash_table *table,
+    const char *key
+);
 
 #endif

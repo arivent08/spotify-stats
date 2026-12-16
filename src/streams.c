@@ -8,6 +8,15 @@
 
 #include "streams.h"
 
+// Static helper function prototypes
+
+static char *create_album_key(
+    const char *artist,
+    const char *album
+);
+
+// Public functions
+
 char *read_file(const char *filename) {
     FILE *file = fopen(filename, "rb");
 
@@ -183,14 +192,15 @@ int parse_stream(cJSON *entry, struct stream *stream) {
     stream->track = copy_string(track->valuestring);
     stream->artist = copy_string(artist->valuestring);
     stream->album = copy_string(album->valuestring);
+    stream->album_key = create_album_key(artist->valuestring, album->valuestring);
     stream->timestamp = copy_string(timestamp->valuestring);
     stream->uri = copy_string(uri->valuestring);
     stream->ms_played = ms_played->valueint;
 
     if (
         stream->track == NULL || stream->artist == NULL || 
-        stream->album == NULL || stream->timestamp == NULL ||
-        stream->uri == NULL
+        stream->album == NULL || stream->album_key == NULL ||
+        stream->timestamp == NULL || stream->uri == NULL
     ) {
         free_stream(stream);
         return 0;
@@ -207,6 +217,7 @@ void free_stream(struct stream *stream) {
     free(stream->track);
     free(stream->artist);
     free(stream->album);
+    free(stream->album_key);
     free(stream->timestamp);
     free(stream->uri);
 }
@@ -246,4 +257,25 @@ int import_directory(struct history *history, const char *dirname) {
 
     closedir(dir);
     return 1;
+}
+
+// Static helper functions
+
+static char *create_album_key(
+    const char *artist,
+    const char *album
+) {
+    int length = snprintf(NULL, 0, "%zu:%s:%s", strlen(artist), artist, album);
+    if (length < 0) {
+        return NULL;
+    }
+
+    char *key = malloc((size_t) length + 1);
+    if (key == NULL) {
+        return NULL;
+    }
+
+    snprintf(key, (size_t) length + 1, "%zu:%s:%s", strlen(artist), artist, album);
+
+    return key;
 }
