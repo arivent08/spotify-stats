@@ -10,6 +10,7 @@
 #include <string.h>
 #include <dirent.h>
 #include "cJSON.h"
+#include "utils.h"
 
 #include "streams.h"
 
@@ -21,49 +22,6 @@ static char *create_album_key(
 );
 
 // Public functions
-
-char *read_file(const char *filename) {
-    FILE *file = fopen(filename, "rb");
-
-    if (file == NULL) {
-        printf("Error: could not open file.\n");
-        return NULL;
-    }
-
-    if (fseek(file, 0, SEEK_END) != 0) {
-        fclose(file);
-        printf("Error: file seek SEEK_END unsuccessful.\n");
-        return NULL;
-    }
-    long size = ftell(file);
-    if (size < 0) {
-        fclose(file);
-        return NULL;
-    }
-    if (fseek(file, 0, SEEK_SET) != 0) {
-        fclose(file);
-        printf("Error: file seek SEEK_SET unsuccessful.\n");
-        return NULL;
-    }
-
-    char *buffer = malloc(size + 1);
-    if (buffer == NULL) {
-        fclose(file);
-        return NULL;
-    }
-    size_t bytes = fread(buffer, 1, size, file);
-    if (bytes != (size_t)size) {
-        free(buffer);
-        fclose(file);
-        printf("Error: file read unsuccessful.\n");
-        return NULL;
-    }
-    buffer[bytes] = '\0';
-
-    fclose(file);
-
-    return buffer;
-}
 
 struct history *create_history(void) {
     struct history *history = malloc(sizeof(struct history));
@@ -77,6 +35,7 @@ struct history *create_history(void) {
     }
     history->count = 0;
     history->capacity = INITIAL_CAPACITY;
+    history->owns_strings = true;
 
     return history;
 }
@@ -105,31 +64,19 @@ void free_history(struct history *history) {
         return;
     }
 
-    for (size_t i = 0; i < history->count; i++) {
-        free_stream(&history->streams[i]);
+    if (history->owns_strings) {
+        for (size_t i = 0; i < history->count; i++) {
+            free_stream(&history->streams[i]);
+        }
     }
 
     free(history->streams);
     free(history);
 }
 
-char *copy_string(const char *source) {
-    if (source == NULL) {
-        return NULL;
-    }
-
-    char *copy = malloc(strlen(source) + 1);
-    if (copy == NULL) {
-        return NULL;
-    }
-
-    strcpy(copy, source);
-
-    return copy;
-}
-
 int import_file(struct history *history, const char *filename) {
-    char *json = read_file(filename);
+    bool not_found;
+    char *json = read_file(filename, &not_found);
 
     if (json == NULL) {
         return 0;

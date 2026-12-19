@@ -5,54 +5,34 @@
 // Entry point for the Spotify Stats application. Handles data
 // import, program execution and presentation of statistics.
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "exclusions.h"
+#include "filter.h"
 #include "hash_table.h"
 #include "streams.h"
 #include "stats.h"
 
 int main(void) {
-    struct history *history = create_history();
+    const char *path = "data/exclusions.json";
 
-    if (history == NULL) {
-        return 1;
-    }
-    
-    if (!import_directory(history, "data/raw")) {
-        free_history(history);
+    struct exclusions *exclusions = load_exclusions(path);
+    if (exclusions == NULL) {
         return 1;
     }
 
-    printf("Imported %zu streams.\n", history->count);
-
-    long long total = total_listening_time(history);
-    printf("Total listening time: %.2f hours\n", total / 3600000.0);
-
-    printf("Average stream duration: %.2f seconds\n",
-        average_stream_duration(history) / 1000.0);
-    
-    const struct stream *longest = longest_stream(history);
-
-    if (longest != NULL) {
-        printf("Longest stream: %s by %s (%.2f minutes)\n",
-            longest->track,
-            longest->artist,
-            longest->ms_played / 60000.0);
+    if (!restore_artist(exclusions, "BLACKPINK") ||
+        !exclude_artist(exclusions, "tripleS") ||
+        !exclude_track(exclusions, "spotify:track:test10")) {
+        free_exclusions(exclusions);
+        return 1;
     }
 
-    size_t count;
-    if (unique_track_count(history, &count)) {
-        printf("Unique track count: %zu\n", count);
-    }
-    if (unique_artist_count(history, &count)) {
-        printf("Unique artist count: %zu\n", count);
-    }
-    if (unique_album_count(history, &count)) {
-        printf("Unique album count: %zu\n", count);
-    }
+    bool success = save_exclusions(exclusions, path);
+    free_exclusions(exclusions);
 
-    free_history(history);
-    return 0;
+    return success ? 0 : 1;
 }

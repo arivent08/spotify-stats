@@ -21,6 +21,7 @@ struct hash_table {
     struct hash_node **buckets;
     size_t count;
     size_t capacity;
+    bool owns_keys;
 };
 
 // Hashes a string using a polynomial rolling hash with base 31 and 
@@ -56,6 +57,14 @@ void free_hash_table(struct hash_table *table, void (*free_value)(void *));
 struct hash_node *hash_table_lookup(
     const struct hash_table *table,
     const char *key
+);
+
+// Removes a node from the hash table, returning true if the node was 
+// found and removed, and false if the node didn't exist
+bool hash_table_remove(
+    struct hash_table *table,
+    const char *key,
+    void (*free_value)(void *)
 );
 
 #endif

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include "utils.h"
 
 #include "hash_table.h"
 
@@ -31,6 +32,7 @@ struct hash_table *create_hash_table(void) {
 
     table->count = 0;
     table->capacity = 16;
+    table->owns_keys = false;
     table->buckets = calloc(table->capacity, sizeof(struct hash_node *));
 
     if (table->buckets == NULL) {
@@ -67,12 +69,14 @@ struct hash_node *hash_table_insert(
     const char *key, 
     bool *inserted
 ) {
+    // check if node already exists
     struct hash_node *lookup_node = hash_table_lookup(table, key);
     if (lookup_node != NULL) {
         *inserted = false;
         return lookup_node;
     }
 
+    // resize hash table if necessary
     if ((table->count + 1.0) / table->capacity > 0.75) {
         if (!resize_hash_table(table)) {
             *inserted = false;
@@ -80,14 +84,25 @@ struct hash_node *hash_table_insert(
         }
     }
 
+    // create new node and assign members
     struct hash_node *new_node = malloc(sizeof(struct hash_node));
     if (new_node == NULL) {
         *inserted = false;
         return NULL;
     }
-    new_node->key = key;
+    if (table->owns_keys) {
+        new_node->key = copy_string(key); // deep copy of the string itself
+        if (new_node->key == NULL) {
+            free(new_node);
+            *inserted = false;
+            return NULL;
+        }
+    } else {
+        new_node->key = key; // shallow copy of the pointer
+    }
     new_node->value = NULL;
 
+    // insert in appropriate bucket
     size_t index = hash_string(key) % table->capacity;
     new_node->next = table->buckets[index];
     table->buckets[index] = new_node;
@@ -138,6 +153,9 @@ void free_hash_table(struct hash_table *table, void (*free_value)(void *)) {
             if (free_value != NULL && curr->value != NULL) {
                 free_value(curr->value);
             }
+            if (table->owns_keys) {
+                free((void *) curr->key);
+            }
             free(curr);
             curr = next;
         }
@@ -145,4 +163,38 @@ void free_hash_table(struct hash_table *table, void (*free_value)(void *)) {
 
     free(table->buckets);
     free(table);
+}
+
+bool hash_table_remove(
+    struct hash_table *table,
+    const char *key,
+    void (*free_value)(void *)
+) {
+    size_t index = hash_string(key) % table->capacity;
+    struct hash_node *prev = NULL;
+    struct hash_node *curr = table->buckets[index];
+
+    while (curr != NULL) {
+        if (strcmp(curr->key, key) == 0) {
+            if (prev == NULL) {
+                table->buckets[index] = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+            if (free_value != NULL && curr->value != NULL) {
+                free_value(curr->value);
+            }
+            if (table->owns_keys) {
+                free((void *) curr->key);
+            }
+            free(curr);
+            table->count--;
+            return true;
+        }
+
+        prev = curr;
+        curr = curr->next;
+    }
+
+    return false;
 }

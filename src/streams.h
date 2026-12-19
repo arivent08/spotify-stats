@@ -9,6 +9,7 @@
 #define STREAMS_H
 
 #include <stddef.h>
+#include <stdbool.h>
 #include "cJSON.h"
 
 #define INITIAL_CAPACITY 100
@@ -27,10 +28,8 @@ struct history {
     struct stream *streams;
     size_t count;
     size_t capacity;
+    bool owns_strings;
 };
-
-// reads a json file and returns a string containing the file's information
-char *read_file(const char *filename);
 
 // initialises the streaming history
 // returns:
@@ -45,10 +44,6 @@ int append_stream(struct history *history, struct stream stream);
 // frees the history
 // returns: none
 void free_history(struct history *history);
-
-// returns a copy of the source string, essentially just implementing 
-// the ability to assign strings
-char *copy_string(const char *source);
 
 // imports the streaming history from a json into struct history
 // returns:
