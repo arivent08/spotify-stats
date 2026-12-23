@@ -4,6 +4,7 @@
 //
 
 #include <string.h>
+#include <strings.h>
 
 #include "filter.h"
 
@@ -20,15 +21,19 @@ bool stream_matches_filter(const struct stream *stream, const struct filter *fil
         return false;
     }
 
-    if (filter->artist != NULL && strcmp(stream->artist, filter->artist)) {
+    if (filter->artist != NULL && strcasecmp(stream->artist, filter->artist)) {
         return false;
     }
 
-    if (filter->album != NULL && strcmp(stream->album, filter->album)) {
+    if (filter->album != NULL && strcasecmp(stream->album, filter->album)) {
         return false;
     }
 
-    if (filter->track_uri != NULL && strcmp(stream->uri, filter->track_uri)) {
+    if (filter->track_name != NULL && strcasecmp(stream->track, filter->track_name)) {
+        return false;
+    }
+
+    if (filter->track_uri != NULL && strcasecmp(stream->uri, filter->track_uri)) {
         return false;
     }
 

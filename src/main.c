@@ -15,24 +15,43 @@
 #include "hash_table.h"
 #include "streams.h"
 #include "stats.h"
+#include "utils.h"
+#include "cli.h"
 
-int main(void) {
-    const char *path = "data/exclusions.json";
+int main(int argc, char *argv[]) {
+    struct command command;
 
-    struct exclusions *exclusions = load_exclusions(path);
-    if (exclusions == NULL) {
+    if (!parse_command(argc, argv, &command)) {
+        printf("Invalid command.\n");
         return 1;
     }
 
-    if (!restore_artist(exclusions, "BLACKPINK") ||
-        !exclude_artist(exclusions, "tripleS") ||
-        !exclude_track(exclusions, "spotify:track:test10")) {
-        free_exclusions(exclusions);
-        return 1;
-    }
+    const char *type_names[] = {
+        [SUMMARY] = "SUMMARY",
+        [TOP] = "TOP",
+        [EXCLUDE] = "EXCLUDE",
+        [RESTORE] = "RESTORE",
+        [EXCLUSIONS] = "EXCLUSIONS",
+        [HELP] = "HELP"
+    };
 
-    bool success = save_exclusions(exclusions, path);
-    free_exclusions(exclusions);
+    const char *category_names[] = {
+        [TRACKS] = "TRACKS",
+        [ARTISTS] = "ARTISTS",
+        [ALBUMS] = "ALBUMS"
+    };
 
-    return success ? 0 : 1;
+    const char *metric_names[] = {
+        [STREAMS] = "STREAMS",
+        [TIME] = "TIME"
+    };
+
+    printf("Type: %s\n", type_names[command.type]);
+    printf("Category: %s\n", category_names[command.category]);
+    printf("Metric: %s\n", metric_names[command.metric]);
+    printf("Limit: %zu\n", command.limit);
+    printf("Target: %s\n", 
+        command.target == NULL ? "None" : command.target);
+
+    return 0;
 }

@@ -15,6 +15,7 @@ struct filter {
     const char *end_date;
     const char *artist;
     const char *album;
+    const char *track_name;
     const char *track_uri;
 };
 
