@@ -13,11 +13,15 @@ bool stream_matches_filter(const struct stream *stream, const struct filter *fil
         return false;
     }
 
-    if (filter->start_date != NULL && strcmp(stream->timestamp, filter->start_date) < 0) {
+    if (filter->start_date != NULL && strncmp(stream->timestamp, filter->start_date, DATE_LENGTH) < 0) {
         return false;
     }
 
-    if (filter->end_date != NULL && strcmp(stream->timestamp, filter->end_date) > 0) {
+    if (filter->end_date != NULL && strncmp(stream->timestamp, filter->end_date, DATE_LENGTH) > 0) {
+        return false;
+    }
+
+    if (filter->year != NULL && strncmp(stream->timestamp, filter->year, YEAR_LENGTH) != 0) {
         return false;
     }
 
@@ -33,7 +37,7 @@ bool stream_matches_filter(const struct stream *stream, const struct filter *fil
         return false;
     }
 
-    if (filter->track_uri != NULL && strcasecmp(stream->uri, filter->track_uri)) {
+    if (filter->track_uri != NULL && strcmp(stream->uri, filter->track_uri)) {
         return false;
     }
 

@@ -22,36 +22,14 @@ int main(int argc, char *argv[]) {
     struct command command;
 
     if (!parse_command(argc, argv, &command)) {
-        printf("Invalid command.\n");
+        printf("Error: Invalid command.\n");
         return 1;
     }
 
-    const char *type_names[] = {
-        [SUMMARY] = "SUMMARY",
-        [TOP] = "TOP",
-        [EXCLUDE] = "EXCLUDE",
-        [RESTORE] = "RESTORE",
-        [EXCLUSIONS] = "EXCLUSIONS",
-        [HELP] = "HELP"
-    };
-
-    const char *category_names[] = {
-        [TRACKS] = "TRACKS",
-        [ARTISTS] = "ARTISTS",
-        [ALBUMS] = "ALBUMS"
-    };
-
-    const char *metric_names[] = {
-        [STREAMS] = "STREAMS",
-        [TIME] = "TIME"
-    };
-
-    printf("Type: %s\n", type_names[command.type]);
-    printf("Category: %s\n", category_names[command.category]);
-    printf("Metric: %s\n", metric_names[command.metric]);
-    printf("Limit: %zu\n", command.limit);
-    printf("Target: %s\n", 
-        command.target == NULL ? "None" : command.target);
+    if (!execute_command(&command)) {
+        printf("Error: Could not execute command.\n");
+        return 1;
+    }
 
     return 0;
 }

@@ -9,10 +9,14 @@
 #include <stdbool.h>
 #include "streams.h"
 
+#define DATE_LENGTH 10
+#define YEAR_LENGTH 4
+
 struct filter {
     long long min_duration; // in milliseconds
     const char *start_date;
     const char *end_date;
+    const char *year;
     const char *artist;
     const char *album;
     const char *track_name;

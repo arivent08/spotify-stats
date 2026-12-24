@@ -9,6 +9,8 @@
 #include <stdbool.h>
 #include "streams.h"
 
+#define EXCLUSIONS_PATH "data/exclusions.json"
+
 struct exclusions {
     struct hash_table *tracks;
     struct hash_table *artists;

@@ -13,6 +13,7 @@
 #include "cJSON.h"
 
 #define INITIAL_CAPACITY 100
+#define RAW_HISTORY_PATH "data/raw"
 
 struct stream {
     char *track;

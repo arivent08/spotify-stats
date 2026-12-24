@@ -40,4 +40,6 @@ struct command {
 
 bool parse_command(int argc, char *argv[], struct command *command);
 
+bool execute_command(const struct command *command);
+
 #endif
